@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { ExerciseSelect } from "@/components/exercise-select"
 import { ExerciseHistory } from "@/components/history-list"
+import { SavedNote } from "@/components/note-dialog"
 import { EX_REMO } from "@/domain/constants"
-import { presetLabel } from "@/domain/format"
 import { findExercise } from "@/domain/queries"
 import { useAppState } from "@/storage/store"
 
@@ -33,13 +33,18 @@ export function HistoryPage() {
       {routineNotes.length > 0 ? (
         <section aria-label="Notas de la rutina" className="flex flex-col gap-2">
           <h2 className="font-heading text-lg font-medium">Notas de la rutina</h2>
-          {routineNotes.map((note) => (
-            <p key={note.id}>
-              {note.presets.map((preset) => presetLabel(preset)).join(", ")}
-              {note.presets.length > 0 && note.text ? ". " : ""}
-              {note.text}
-            </p>
-          ))}
+          <ul className="flex flex-col gap-2">
+            {routineNotes.map((note) => (
+              <SavedNote
+                key={note.id}
+                note={note}
+                anchors={["exercise", "session", "routine"]}
+                sessionId={note.sessionId}
+                exerciseId={exerciseId}
+                routineId={note.routineId}
+              />
+            ))}
+          </ul>
         </section>
       ) : null}
       <ExerciseHistory exerciseId={exerciseId} gymId={state.activeGymId} />

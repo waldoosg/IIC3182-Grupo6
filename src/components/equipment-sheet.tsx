@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { PlusIcon } from "lucide-react"
+import { ChevronDownIcon, PlusIcon } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -32,6 +33,7 @@ export function EquipmentSheet({
   const [ratio, setRatio] = useState("")
   const [pulleys, setPulleys] = useState("")
   const [error, setError] = useState("")
+  const [advancedOpen, setAdvancedOpen] = useState(false)
 
   function reset() {
     setType("")
@@ -41,6 +43,7 @@ export function EquipmentSheet({
     setRatio("")
     setPulleys("")
     setError("")
+    setAdvancedOpen(false)
   }
 
   function save() {
@@ -102,12 +105,12 @@ export function EquipmentSheet({
         <SheetHeader>
           <SheetTitle>Nuevo implemento</SheetTitle>
           <SheetDescription>
-            Queda asociado al gimnasio de esta sesión. Si no conoces la relación mecánica, déjala vacía.
+            Registra un implemento para utilizarlo en este gimnasio. Los parámetros avanzados son opcionales.
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 pb-4">
           <FieldGroup>
-            <Field data-invalid={error ? true : undefined}>
+            <Field data-invalid={error.startsWith("Completa") ? true : undefined}>
               <FieldLabel htmlFor="equipo-tipo">Tipo</FieldLabel>
               <Input id="equipo-tipo" value={type} onChange={(event) => setType(event.target.value)} className="min-h-11" />
             </Field>
@@ -136,32 +139,50 @@ export function EquipmentSheet({
                 <ToggleGroupItem value="lb" className="flex-1">lb</ToggleGroupItem>
               </ToggleGroup>
             </Field>
-            <Field data-invalid={error ? true : undefined}>
-              <FieldLabel htmlFor="equipo-relacion">Relación mecánica</FieldLabel>
-              <Input
-                id="equipo-relacion"
-                inputMode="decimal"
-                value={ratio}
-                onChange={(event) => setRatio(event.target.value)}
-                aria-label="Relación mecánica"
-                className="min-h-11"
-              />
-              <FieldDescription>
-                Opcional. La carga estimada será el peso en kg multiplicado por este número. Las poleas no se aplican aparte.
-              </FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="equipo-poleas">Poleas</FieldLabel>
-              <Input
-                id="equipo-poleas"
-                inputMode="numeric"
-                value={pulleys}
-                onChange={(event) => setPulleys(event.target.value)}
-                className="min-h-11"
-              />
-            </Field>
-            {error ? <FieldError>{error}</FieldError> : null}
           </FieldGroup>
+          <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen} className="rounded-xl border">
+            <CollapsibleTrigger asChild>
+              <Button type="button" variant="ghost" size="lg" className="h-auto min-h-12 w-full justify-between">
+                Parámetros avanzados
+                <span className={advancedOpen ? "rotate-180 transition-transform duration-200" : "transition-transform duration-200"}>
+                  <ChevronDownIcon />
+                </span>
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <FieldGroup className="px-3 pb-3">
+                <Field data-invalid={error.startsWith("La relación") ? true : undefined}>
+                  <FieldLabel htmlFor="equipo-relacion">Relación mecánica (opcional)</FieldLabel>
+                  <Input
+                    id="equipo-relacion"
+                    inputMode="decimal"
+                    value={ratio}
+                    onChange={(event) => setRatio(event.target.value)}
+                    placeholder="Ej.: 0,5"
+                    className="min-h-11"
+                  />
+                  <FieldDescription>
+                    Si registras 10 kg y la relación es 0,5, la carga estimada será de 5 kg. Si no conoces este valor, déjalo vacío.
+                  </FieldDescription>
+                </Field>
+                <Field data-invalid={error.startsWith("Las poleas") ? true : undefined}>
+                  <FieldLabel htmlFor="equipo-poleas">Cantidad de poleas (opcional)</FieldLabel>
+                  <Input
+                    id="equipo-poleas"
+                    inputMode="numeric"
+                    value={pulleys}
+                    onChange={(event) => setPulleys(event.target.value)}
+                    placeholder="Ej.: 2"
+                    className="min-h-11"
+                  />
+                  <FieldDescription>
+                    Dato de referencia sobre la máquina. No modifica el cálculo de la carga estimada.
+                  </FieldDescription>
+                </Field>
+              </FieldGroup>
+            </CollapsibleContent>
+          </Collapsible>
+          {error ? <FieldError>{error}</FieldError> : null}
           <Button type="button" size="lg" onClick={save}>
             Guardar implemento
           </Button>

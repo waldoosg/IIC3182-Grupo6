@@ -226,6 +226,22 @@ export function addNote(input: Omit<Note, "id" | "createdAt">) {
   }))
 }
 
+export function updateNote(id: string, input: Omit<Note, "id" | "createdAt">) {
+  commit((current) => ({
+    ...current,
+    notes: current.notes.map((note) =>
+      note.id === id ? { ...note, ...input, id: note.id, createdAt: note.createdAt } : note,
+    ),
+  }))
+}
+
+export function deleteNote(id: string) {
+  commit((current) => ({
+    ...current,
+    notes: current.notes.filter((note) => note.id !== id),
+  }))
+}
+
 export function addEquipment(input: Omit<Equipment, "id">): string {
   const id = crypto.randomUUID()
   commit((current) => ({
@@ -235,15 +251,18 @@ export function addEquipment(input: Omit<Equipment, "id">): string {
   return id
 }
 
-export function finishSession(sessionId: string) {
+export function finishSession(sessionId: string): boolean {
+  const session = getState().sessions.find((item) => item.id === sessionId)
+  if (!session || session.status === "finished") return false
   commit((current) => ({
     ...current,
-    sessions: current.sessions.map((session) =>
-      session.id === sessionId
-        ? { ...session, status: "finished", finishedAt: new Date().toISOString() }
-        : session,
+    sessions: current.sessions.map((item) =>
+      item.id === sessionId && item.status !== "finished"
+        ? { ...item, status: "finished", finishedAt: new Date().toISOString() }
+        : item,
     ),
   }))
+  return true
 }
 
 export function sessionSetCount(session: AppState["sessions"][number]): number {

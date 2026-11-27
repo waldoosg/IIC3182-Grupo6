@@ -51,9 +51,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeSize = "icon-sm",
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  closeSize?: "icon-sm" | "icon-lg"
 }) {
   return (
     <DialogPortal>
@@ -72,7 +74,7 @@ function DialogContent({
             <Button
               variant="ghost"
               className="absolute top-2 right-2"
-              size="icon-sm"
+              size={closeSize}
             >
               <XIcon
               />

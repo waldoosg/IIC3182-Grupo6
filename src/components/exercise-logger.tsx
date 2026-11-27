@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { EquipmentSheet } from "@/components/equipment-sheet"
 import { ExerciseHistory } from "@/components/history-list"
-import { NoteDialog } from "@/components/note-dialog"
+import { NoteDialog, SavedNote } from "@/components/note-dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,7 +37,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Toggle } from "@/components/ui/toggle"
-import { equipmentLabel, changeReps, changeWeight, formatNumber, formatWeight, parsePositive, parseReps, presetLabel } from "@/domain/format"
+import { equipmentLabel, changeReps, changeWeight, formatNumber, formatWeight, parsePositive, parseReps } from "@/domain/format"
 import { cn } from "@/lib/utils"
 import {
   alternatives,
@@ -188,6 +188,7 @@ export function ExerciseLogger({ sessionId, itemId }: { sessionId: string; itemI
 
   function removeRow(setId: string) {
     removeSet(session!.id, item!.id, setId)
+    toast.success("Serie eliminada")
     const fresh = getState()
     const next = fresh.sessions
       .find((entry) => entry.id === session!.id)
@@ -412,24 +413,24 @@ export function ExerciseLogger({ sessionId, itemId }: { sessionId: string; itemI
                   <CheckIcon data-icon="inline-start" />
                   {draft.setId ? `Guardar cambios de la serie ${series}` : `Confirmar serie ${series}`}
                 </Button>
-                {draft.setId ? (
+                {draft.setId && saved ? (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button type="button" variant="ghost" size="lg">
-                        Quitar serie {series}
+                      <Button type="button" variant="destructive" size="lg">
+                        Eliminar serie {series}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Quitar serie {series}</AlertDialogTitle>
+                        <AlertDialogTitle>¿Eliminar serie {series}?</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Se borra esta serie guardada. Las demás se mantienen.
+                          Se eliminará el registro de {formatWeight(saved.weight, saved.unit)} × {saved.reps} repeticiones.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel size="lg">Cancelar</AlertDialogCancel>
                         <AlertDialogAction size="lg" variant="destructive" onClick={() => removeRow(draft.setId!)}>
-                          Quitar
+                          Eliminar serie
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -465,11 +466,14 @@ export function ExerciseLogger({ sessionId, itemId }: { sessionId: string; itemI
           ) : (
             <ul className="flex flex-col gap-2">
               {notes.map((note) => (
-                <li key={note.id}>
-                  {note.presets.map((preset) => presetLabel(preset)).join(", ")}
-                  {note.presets.length > 0 && note.text ? ". " : ""}
-                  {note.text}
-                </li>
+                <SavedNote
+                  key={note.id}
+                  note={note}
+                  anchors={["exercise", "session", "routine"]}
+                  sessionId={session.id}
+                  exerciseId={exerciseId}
+                  routineId={routine.id}
+                />
               ))}
             </ul>
           )}

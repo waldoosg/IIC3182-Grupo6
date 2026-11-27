@@ -1,21 +1,48 @@
 import { useState } from "react"
+import { ChartLineIcon } from "lucide-react"
 import { ExerciseSelect } from "@/components/exercise-select"
 import { ExerciseProgress } from "@/components/progress-panel"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { EX_REMO, MUSCLE_GROUPS } from "@/domain/constants"
 import { exercisesForMuscles, progressPoints } from "@/domain/queries"
 import { useAppState } from "@/storage/store"
 
+function muscleNames(ids: string[]) {
+  return MUSCLE_GROUPS.filter((group) => ids.includes(group.id)).map((group) =>
+    group.label.toLocaleLowerCase("es-CL"),
+  )
+}
+
+function MuscleEmpty({ muscles }: { muscles: string[] }) {
+  const names = muscleNames(muscles)
+  const single = names.length === 1
+  const title = single ? `Aún no tienes registros de ${names[0]}` : "Aún no tienes registros de estos grupos"
+  const description = single
+    ? `Registra al menos una serie de un ejercicio de ${names[0]} y finaliza el entrenamiento para visualizar tu progreso.`
+    : "Registra al menos una serie de un ejercicio de estos grupos y finaliza el entrenamiento para visualizar tu progreso."
+
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon" className="size-12">
+          <ChartLineIcon className="size-6" />
+        </EmptyMedia>
+        <EmptyTitle className="text-base text-foreground">{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
+}
+
 export function ProgressPage() {
   const state = useAppState()
   const [exerciseId, setExerciseId] = useState(EX_REMO)
   const [muscles, setMuscles] = useState<string[]>([])
-  const grouped = exercisesForMuscles(state, muscles).filter(
-    (exercise) => progressPoints(state, exercise.id).length > 0,
-  )
+  const matching = exercisesForMuscles(state, muscles)
+  const grouped = matching.filter((exercise) => progressPoints(state, exercise.id).length > 0)
 
   return (
     <div className="flex flex-col gap-6">
@@ -75,17 +102,12 @@ export function ProgressPage() {
               <EmptyHeader>
                 <EmptyTitle>Elige un grupo muscular</EmptyTitle>
                 <EmptyDescription>
-                  Puedes marcar más de uno. Verás un gráfico por ejercicio, sin un total combinado.
+                  Marca uno o más grupos. Si ya registraste series y terminaste el entrenamiento, aquí aparece un gráfico por ejercicio.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : grouped.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>Sin registros en estos grupos</EmptyTitle>
-                <EmptyDescription>Termina una sesión con alguno de estos ejercicios para ver el gráfico.</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <MuscleEmpty muscles={muscles} />
           ) : (
             grouped.map((exercise) => (
               <section key={exercise.id} className="flex flex-col gap-3">

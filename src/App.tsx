@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { HistoryPage } from "@/pages/history-page"
 import { HomePage } from "@/pages/home-page"
 import { ProgressPage } from "@/pages/progress-page"
-import { ExercisePage, SessionPage } from "@/pages/session-page"
+import { ExercisePage, SessionPage, SessionSummaryPage } from "@/pages/session-page"
 
 export default function App() {
   return (
@@ -14,6 +14,7 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
           <Route path="sesion/:sessionId" element={<SessionPage />} />
+          <Route path="sesion/:sessionId/resumen" element={<SessionSummaryPage />} />
           <Route path="sesion/:sessionId/ejercicio/:itemId" element={<ExercisePage />} />
           <Route path="historial" element={<HistoryPage />} />
           <Route path="progreso" element={<ProgressPage />} />

@@ -36,9 +36,9 @@ export const NOTE_PRESETS: { id: NotePreset; label: string }[] = [
 ]
 
 export const ANCHOR_LABELS = {
-  exercise: "Este ejercicio",
-  session: "Este entrenamiento",
-  routine: "Esta rutina",
+  exercise: "Ejercicio",
+  session: "Entrenamiento",
+  routine: "Rutina",
 } as const
 
 export const PREFERRED_EQUIPMENT_TYPE: Record<string, string> = {

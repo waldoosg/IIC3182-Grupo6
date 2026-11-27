@@ -7,7 +7,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { LoadBreakdown } from "@/components/load-breakdown"
-import { formatDate, formatWeight, presetLabel } from "@/domain/format"
+import { SavedNote } from "@/components/note-dialog"
+import { formatDate, formatWeight } from "@/domain/format"
 import { exerciseHistory, findExercise, heaviestSet } from "@/domain/queries"
 import type { HistoryEntry } from "@/domain/queries"
 import { useAppState } from "@/storage/store"
@@ -168,11 +169,14 @@ function HistoryCard({
         {entry.notes.length > 0 ? (
           <ul className="flex flex-col gap-1">
             {entry.notes.map((note) => (
-              <li key={note.id}>
-                {note.presets.map((preset) => presetLabel(preset)).join(", ")}
-                {note.presets.length > 0 && note.text ? ". " : ""}
-                {note.text}
-              </li>
+              <SavedNote
+                key={note.id}
+                note={note}
+                anchors={["exercise", "session", "routine"]}
+                sessionId={entry.session.id}
+                exerciseId={entry.performed.actualExerciseId}
+                routineId={entry.session.routineId}
+              />
             ))}
           </ul>
         ) : null}

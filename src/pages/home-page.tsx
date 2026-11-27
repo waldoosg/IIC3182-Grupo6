@@ -2,7 +2,7 @@ import { ArrowDownIcon } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { GymSeatIcon } from "@/components/gym-seat-icon"
-import { NoteDialog } from "@/components/note-dialog"
+import { NoteDialog, SavedNote } from "@/components/note-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,7 +20,6 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Separator } from "@/components/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { presetLabel } from "@/domain/format"
 import { activeSession, findExercise, lastFinishedSession, suggestedRoutine } from "@/domain/queries"
 import { resetDemo, setActiveGym, startSession, useAppState } from "@/storage/store"
 
@@ -130,13 +129,18 @@ export function HomePage() {
                     <li key={item.id}>{findExercise(state, item.exerciseId)?.name}</li>
                   ))}
                 </ul>
-                {routineNotes.map((note) => (
-                  <p key={note.id}>
-                    Nota de la rutina: {note.presets.map((preset) => presetLabel(preset)).join(", ")}
-                    {note.presets.length > 0 && note.text ? ". " : ""}
-                    {note.text}
-                  </p>
-                ))}
+                {routineNotes.length > 0 ? (
+                  <ul className="flex flex-col gap-2">
+                    {routineNotes.map((note) => (
+                      <SavedNote
+                        key={note.id}
+                        note={note}
+                        anchors={["routine"]}
+                        routineId={routine.id}
+                      />
+                    ))}
+                  </ul>
+                ) : null}
                 <NoteDialog
                   triggerLabel={`Agregar nota a ${routine.name}`}
                   defaultAnchor="routine"
